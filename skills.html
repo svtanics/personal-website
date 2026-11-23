@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Skills & Projects — Yizen</title>
+<meta name="description" content="Skills and side projects of Yizen across mechanical/aerospace, software, and HVAC." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="bg-grid"></div>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">Y</span>
+      <span>Yizen</span>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="index.html">Home</a>
+      <a href="skills.html" class="active">Skills & Projects</a>
+      <a href="hobbies.html">Hobbies</a>
+      <a href="index.html#contact" class="nav-cta">Contact</a>
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu">☰</button>
+  </div>
+</nav>
+
+<main>
+  <div class="container">
+    <div class="page-header reveal">
+      <span class="tag" style="display:inline-block;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--accent);margin-bottom:12px;">Skills & Projects</span>
+      <h1>What I know. <span class="grad" style="background:linear-gradient(135deg,var(--accent),var(--accent-2) 50%,var(--accent-3));-webkit-background-clip:text;background-clip:text;color:transparent;">What I've built.</span></h1>
+      <p>A living inventory of tools, technologies, and side projects across engineering, software, and operations.</p>
+    </div>
+
+    <!-- SKILL GROUPS -->
+    <div class="skill-groups">
+      <div class="skill-group reveal">
+        <h3><span class="sg-icon">⚙️</span> Mechanical & Aerospace</h3>
+        <ul class="skill-list">
+          <li class="skill-chip">SolidWorks</li>
+          <li class="skill-chip">AutoCAD</li>
+          <li class="skill-chip">ANSYS / FEA</li>
+          <li class="skill-chip">MATLAB</li>
+          <li class="skill-chip">Python (SciPy)</li>
+          <li class="skill-chip">Thermodynamics</li>
+          <li class="skill-chip">Fluid Mechanics</li>
+          <li class="skill-chip">CAD/CAM</li>
+          <li class="skill-chip">GD&T</li>
+          <li class="skill-chip">3D Printing</li>
+        </ul>
+      </div>
+      <div class="skill-group reveal">
+        <h3><span class="sg-icon">💻</span> Software Engineering</h3>
+        <ul class="skill-list">
+          <li class="skill-chip">Python</li>
+          <li class="skill-chip">TypeScript / Node</li>
+          <li class="skill-chip">Go</li>
+          <li class="skill-chip">React / Next.js</li>
+          <li class="skill-chip">PostgreSQL</li>
+          <li class="skill-chip">Redis</li>
+          <li class="skill-chip">Docker / K8s</li>
+          <li class="skill-chip">REST / gRPC</li>
+          <li class="skill-chip">Unity / Godot</li>
+          <li class="skill-chip">CI/CD</li>
+        </ul>
+      </div>
+      <div class="skill-group reveal">
+        <h3><span class="sg-icon">🏢</span> HVAC & Operations</h3>
+        <ul class="skill-list">
+          <li class="skill-chip">Refrigeration cycles</li>
+          <li class="skill-chip">Load calculations</li>
+          <li class="skill-chip">Duct design</li>
+          <li class="skill-chip">Project management</li>
+          <li class="skill-chip">Estimating</li>
+          <li class="skill-chip">Scheduling</li>
+          <li class="skill-chip">Vendor management</li>
+          <li class="skill-chip">Safety & codes</li>
+          <li class="skill-chip">Customer ops</li>
+          <li class="skill-chip">P&L / budgeting</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- PROJECTS -->
+    <div class="section-head reveal">
+      <span class="tag">Side Projects</span>
+      <h2>Things I've built for fun (and profit).</h2>
+      <p>Personal experiments, tools, and games. Placeholders — swap in your real work.</p>
+    </div>
+
+    <div class="projects-grid">
+      <div class="project reveal">
+        <div class="project-thumb">🚀</div>
+        <div class="project-body">
+          <h4>Orbit Trajectory Simulator</h4>
+          <p>2-body orbital mechanics visualizer with Hohmann transfers and delta-v budgeting. Built in Python + Three.js.</p>
+          <div class="project-tags">
+            <span class="project-tag">Aerospace</span>
+            <span class="project-tag">Python</span>
+            <span class="project-tag">Three.js</span>
+          </div>
+        </div>
+      </div>
+      <div class="project reveal">
+        <div class="project-thumb">🤖</div>
+        <div class="project-body">
+          <h4>Workflow Automation Bot</h4>
+          <p>Internal tool that automates invoice parsing, scheduling, and dispatch for the HVAC business.</p>
+          <div class="project-tags">
+            <span class="project-tag">Automation</span>
+            <span class="project-tag">Node.js</span>
+            <span class="project-tag">PostgreSQL</span>
+          </div>
+        </div>
+      </div>
+      <div class="project reveal">
+        <div class="project-thumb">🎮</div>
+        <div class="project-body">
+          <h4>Pixel Roguelike</h4>
+          <p>Top-down roguelike with procedural dungeons and a custom ECS. Shipped a demo build.</p>
+          <div class="project-tags">
+            <span class="project-tag">Game Dev</span>
+            <span class="project-tag">Godot</span>
+            <span class="project-tag">GDScript</span>
+          </div>
+        </div>
+      </div>
+      <div class="project reveal">
+        <div class="project-thumb">🌡️</div>
+        <div class="project-body">
+          <h4>HVAC Load Calculator</h4>
+          <p>Web app for residential load calculations with Manual J-style outputs and PDF reports.</p>
+          <div class="project-tags">
+            <span class="project-tag">Web App</span>
+            <span class="project-tag">React</span>
+            <span class="project-tag">TypeScript</span>
+          </div>
+        </div>
+      </div>
+      <div class="project reveal">
+        <div class="project-thumb">📡</div>
+        <div class="project-body">
+          <h4>IoT Sensor Dashboard</h4>
+          <p>Real-time telemetry dashboard for HVAC equipment monitoring with alerts and historical trends.</p>
+          <div class="project-tags">
+            <span class="project-tag">IoT</span>
+            <span class="project-tag">Go</span>
+            <span class="project-tag">WebSockets</span>
+          </div>
+        </div>
+      </div>
+      <div class="project reveal">
+        <div class="project-thumb">🛠️</div>
+        <div class="project-body">
+          <h4>CLI Scaffolder</h4>
+          <p>Developer tooling that scaffolds backend services with auth, DB, and CI wired up in seconds.</p>
+          <div class="project-tags">
+            <span class="project-tag">CLI</span>
+            <span class="project-tag">Go</span>
+            <span class="project-tag">DevTools</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:48px;text-align:center;">
+      <a class="btn btn-ghost" href="index.html">← Back home</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div>© 2026 Yizen. Built with care.</div>
+    <div>Dark mode, always.</div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
