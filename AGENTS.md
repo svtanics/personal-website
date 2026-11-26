@@ -70,7 +70,9 @@ approve merges.
 ## Shared Conventions
 - All pages use `styles.css` tokens; no inline styles except one-off layout.
 - Content data lives in `content/*.json` (Info Agent owns).
-- Photo assets live in `assets/` (Info Agent collects, Aesthetics places).
+- Photo assets live in `assets/` (Info Agent collects, Aesthetics places). No
+  AI-generated images are used; all photos are real (owner may upscale/light-edit).
+  See `ASSETS.md` for the naming convention.
 - Commit messages: `<agent>: <short summary>` (e.g. `info: add project metadata`).
 - Never push to `main` without Lead approval + Functionality green check.
 
