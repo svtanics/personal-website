@@ -31,11 +31,22 @@
   ];
 
   const map = L.map('map', { zoomControl: true, worldCopyJump: true }).setView([30, 0], 2);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+  // Free dark basemap (no API key). Primary: Esri World Dark Gray; fallback: CartoDB dark.
+  const esriDark = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
+    maxZoom: 16
+  });
+  const cartoDark = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
     subdomains: 'abcd',
     maxZoom: 19
-  }).addTo(map);
+  });
+  esriDark.addTo(map);
+  // If Esri tiles fail to load, switch to CartoDB
+  let esriFailed = false;
+  esriDark.on('tileerror', () => {
+    if (!esriFailed) { esriFailed = true; map.removeLayer(esriDark); cartoDark.addTo(map); }
+  });
 
   const blue = { color: '#6ee7ff', weight: 1.5, fillColor: '#6ee7ff', fillOpacity: 0.25 };
 
