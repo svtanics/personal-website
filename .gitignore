@@ -1,6 +1,7 @@
 # Secrets / environment
 PAT.env
 .env
+config.js
 *.env
 .env.*
 

@@ -31,12 +31,24 @@
   ];
 
   const map = L.map('map', { zoomControl: true, worldCopyJump: true }).setView([30, 0], 2);
-  // Free dark basemap (no API key required): CartoDB dark matter
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-    subdomains: 'abcd',
-    maxZoom: 19
-  }).addTo(map);
+  // Carto dark basemap. Key is read from window.CARTO_API_KEY (set via config.js, gitignored)
+  // or falls back to a no-key provider (Esri) so the map never breaks.
+  const cartoKey = (typeof window !== 'undefined' && window.CARTO_API_KEY) ? window.CARTO_API_KEY : '';
+  let baseLayer;
+  if (cartoKey) {
+    baseLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=' + cartoKey, {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      subdomains: 'abcd',
+      maxZoom: 19
+    });
+  } else {
+    // No key available: use free Esri dark basemap (no key required)
+    baseLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
+      maxZoom: 16
+    });
+  }
+  baseLayer.addTo(map);
 
   const blue = { color: '#6ee7ff', weight: 1.5, fillColor: '#6ee7ff', fillOpacity: 0.25 };
 
