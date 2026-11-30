@@ -129,6 +129,108 @@ attachGallery('.hobby', HOBBY_PHOTOS);
   });
 })();
 
+// ---- Contact form modal ----
+(function () {
+  const openBtn = document.getElementById('openContact');
+  if (!openBtn) return;
+
+  const modal = document.createElement('div');
+  modal.className = 'contact-modal';
+  modal.innerHTML = `
+    <div class="cm-backdrop"></div>
+    <div class="cm-panel">
+      <button class="cm-close" aria-label="Close">×</button>
+      <h3>Send me a message</h3>
+      <p class="cm-sub">I'll get back to you at the email you provide.</p>
+      <form id="contactForm">
+        <div class="cm-field">
+          <label for="cf-name">Name *</label>
+          <input id="cf-name" name="name" type="text" required maxlength="100" placeholder="Your name">
+        </div>
+        <div class="cm-field">
+          <label for="cf-org">Organization</label>
+          <input id="cf-org" name="organization" type="text" maxlength="100" placeholder="Company / school (optional)">
+        </div>
+        <div class="cm-field">
+          <label for="cf-email">Return email *</label>
+          <input id="cf-email" name="email" type="email" required maxlength="120" placeholder="you@example.com">
+        </div>
+        <div class="cm-field">
+          <label for="cf-msg">Message * (max 500 chars)</label>
+          <textarea id="cf-msg" name="message" required maxlength="500" placeholder="What's on your mind?"></textarea>
+          <div class="cm-counter" id="cf-counter">0 / 500</div>
+        </div>
+        <div class="cm-actions">
+          <button type="submit" class="cm-submit" id="cf-submit">Send</button>
+          <span class="cm-status" id="cf-status"></span>
+        </div>
+      </form>
+    </div>
+  `;
+  document.body.appendChild(modal);
+
+  const form = modal.querySelector('#contactForm');
+  const msg = modal.querySelector('#cf-msg');
+  const counter = modal.querySelector('#cf-counter');
+  const status = modal.querySelector('#cf-status');
+  const submit = modal.querySelector('#cf-submit');
+
+  function open() { modal.classList.add('open'); document.body.style.overflow = 'hidden'; }
+  function close() { modal.classList.remove('open'); document.body.style.overflow = ''; }
+
+  openBtn.addEventListener('click', open);
+  modal.querySelector('.cm-backdrop').addEventListener('click', close);
+  modal.querySelector('.cm-close').addEventListener('click', close);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('open')) close(); });
+
+  msg.addEventListener('input', () => {
+    const n = msg.value.length;
+    counter.textContent = n + ' / 500';
+    counter.classList.toggle('warn', n > 450);
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    status.textContent = '';
+    status.className = 'cm-status';
+    submit.disabled = true;
+    submit.textContent = 'Sending…';
+
+    const data = {
+      name: form.name.value.trim(),
+      organization: form.organization.value.trim(),
+      email: form.email.value.trim(),
+      message: form.message.value.trim(),
+      _subject: 'New message from your website',
+      _template: 'table'
+    };
+
+    try {
+      const res = await fetch('https://formsubmit.co/ajax/Yizen4@gmail.com', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok) {
+        status.textContent = "Sent! I'll reply soon.";
+        status.className = 'cm-status ok';
+        form.reset();
+        counter.textContent = '0 / 500';
+      } else {
+        status.textContent = json.message || 'Something went wrong. Try again.';
+        status.className = 'cm-status err';
+      }
+    } catch (err) {
+      status.textContent = 'Network error. Try again.';
+      status.className = 'cm-status err';
+    } finally {
+      submit.disabled = false;
+      submit.textContent = 'Send';
+    }
+  });
+})();
+
 // Legacy single-image lightbox (for images without a gallery)
 (function () {
   const lb = document.createElement('div');
