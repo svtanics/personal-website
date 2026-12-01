@@ -231,6 +231,147 @@ attachGallery('.hobby', HOBBY_PHOTOS);
   });
 })();
 
+// ---- Live feeds (GitHub repos + activity) ----
+(function () {
+  const ghFeed = document.getElementById('gh-feed');
+  const liFeed = document.getElementById('li-feed');
+  if (!ghFeed && !liFeed) return;
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function timeAgo(iso) {
+    if (!iso) return '';
+    const d = (Date.now() - new Date(iso).getTime()) / 1000;
+    if (d < 3600) return Math.floor(d / 60) + 'm ago';
+    if (d < 86400) return Math.floor(d / 3600) + 'h ago';
+    if (d < 2592000) return Math.floor(d / 86400) + 'd ago';
+    return Math.floor(d / 2592000) + 'mo ago';
+  }
+
+  // GitHub repos
+  if (ghFeed) {
+    fetch('https://api.github.com/users/svtanics/repos?sort=updated&per_page=8&type=owner')
+      .then((r) => r.json())
+      .then((repos) => {
+        if (!Array.isArray(repos) || repos.length === 0) {
+          ghFeed.innerHTML = '<div class="project"><div class="project-body"><p style="color:var(--text-muted);">No public repos found.</p></div></div>';
+          return;
+        }
+        ghFeed.innerHTML = repos.map((repo) => {
+          const lang = repo.language ? `<span class="project-tag">${esc(repo.language)}</span>` : '';
+          const stars = repo.stargazers_count ? `<span class="project-tag">★ ${repo.stargazers_count}</span>` : '';
+          const desc = repo.description ? esc(repo.description) : 'No description provided.';
+          return `
+            <a class="project reveal" href="${esc(repo.html_url)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;">
+              <div class="project-thumb" style="font-size:36px;">${lang ? '📦' : '📦'}</div>
+              <div class="project-body">
+                <h4>${esc(repo.name)}</h4>
+                <p>${desc}</p>
+                <div class="project-tags">${lang}${stars}<span class="project-tag">${timeAgo(repo.updated_at)}</span></div>
+              </div>
+            </a>`;
+        }).join('');
+        document.querySelectorAll('#gh-feed .reveal').forEach((el) => io.observe(el));
+      })
+      .catch(() => {
+        ghFeed.innerHTML = '<div class="project"><div class="project-body"><p style="color:var(--accent-3);">Could not load GitHub repos (rate limit or network).</p></div></div>';
+      });
+  }
+
+  // Activity feed (GitHub events + optional LinkedIn RSS)
+  if (liFeed) {
+    const items = [];
+    const render = () => {
+      if (items.length === 0) {
+        liFeed.innerHTML = `
+          <a class="feature reveal" href="https://www.linkedin.com/in/yizens/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;">
+            <div class="ficon">in</div>
+            <div><h4>Follow on LinkedIn</h4><p>Live feed not configured yet. Click to view my profile and latest posts.</p></div>
+          </a>
+          <a class="feature reveal" href="https://github.com/svtanics" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;">
+            <div class="ficon">GH</div>
+            <div><h4>GitHub profile</h4><p>Browse all repositories and recent commits.</p></div>
+          </a>`;
+        document.querySelectorAll('#li-feed .reveal').forEach((el) => io.observe(el));
+        return;
+      }
+      liFeed.innerHTML = items.slice(0, 8).map((it) => `
+        <a class="feature reveal" href="${esc(it.url)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;">
+          <div class="ficon">${esc(it.icon)}</div>
+          <div><h4>${esc(it.title)}</h4><p>${esc(it.desc)}${it.time ? ' · ' + esc(it.time) : ''}</p></div>
+        </a>`).join('');
+      document.querySelectorAll('#li-feed .reveal').forEach((el) => io.observe(el));
+    };
+
+    // GitHub public events
+    fetch('https://api.github.com/users/svtanics/events/public?per_page=10')
+      .then((r) => r.json())
+      .then((evs) => {
+        if (Array.isArray(evs)) {
+          evs.forEach((ev) => {
+            let title = ev.type;
+            let desc = '';
+            let icon = 'GH';
+            if (ev.type === 'PushEvent') {
+              const commits = (ev.payload && ev.payload.commits) || [];
+              const msg = commits.length ? commits[commits.length - 1].message : 'pushed commits';
+              title = 'Pushed to ' + (ev.repo && ev.repo.name || 'repo');
+              desc = msg.split('\n')[0].slice(0, 90);
+              icon = '↑';
+            } else if (ev.type === 'CreateEvent') {
+              title = 'Created ' + ((ev.payload && ev.payload.ref_type) || 'resource') + ' in ' + (ev.repo && ev.repo.name || 'repo');
+              desc = (ev.payload && ev.payload.ref) || '';
+              icon = '+';
+            } else if (ev.type === 'WatchEvent') {
+              title = 'Starred ' + (ev.repo && ev.repo.name || 'repo');
+              desc = '';
+              icon = '★';
+            } else if (ev.type === 'ForkEvent') {
+              title = 'Forked ' + (ev.repo && ev.repo.name || 'repo');
+              desc = '';
+              icon = '⑂';
+            } else if (ev.type === 'IssuesEvent') {
+              title = (ev.payload && ev.payload.action) + ' issue in ' + (ev.repo && ev.repo.name || 'repo');
+              desc = (ev.payload && ev.payload.issue && ev.payload.issue.title) || '';
+              icon = '!';
+            } else {
+              title = ev.type.replace('Event', '') + ' · ' + (ev.repo && ev.repo.name || '');
+              desc = '';
+            }
+            items.push({ title, desc, icon, url: 'https://github.com/' + (ev.repo && ev.repo.name || 'svtanics'), time: timeAgo(ev.created_at) });
+          });
+        }
+        // LinkedIn RSS (optional)
+        const liUrl = (typeof window !== 'undefined' && window.LINKEDIN_FEED_URL) ? window.LINKEDIN_FEED_URL : '';
+        if (liUrl) {
+          const proxy = 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(liUrl);
+          fetch(proxy).then((r) => r.json()).then((data) => {
+            if (data && Array.isArray(data.items)) {
+              data.items.slice(0, 5).forEach((it) => {
+                items.unshift({ title: it.title, desc: (it.description || '').replace(/<[^>]+>/g, '').slice(0, 120), icon: 'in', url: it.link, time: timeAgo(it.pubDate) });
+              });
+            }
+            render();
+          }).catch(() => render());
+        } else {
+          render();
+        }
+      })
+      .catch(() => {
+        // still render linkedin fallback
+        const liUrl = (typeof window !== 'undefined' && window.LINKEDIN_FEED_URL) ? window.LINKEDIN_FEED_URL : '';
+        if (!liUrl) render();
+      });
+  }
+})();
+
 // Legacy single-image lightbox (for images without a gallery)
 (function () {
   const lb = document.createElement('div');
