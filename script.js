@@ -316,6 +316,11 @@ attachGallery('.hobby', HOBBY_PHOTOS);
       .then((evs) => {
         if (Array.isArray(evs)) {
           evs.forEach((ev) => {
+            // Only show commits, new repos, and being added as a contributor
+            if (ev.type === 'CreateEvent' && !(ev.payload && ev.payload.ref_type === 'repository')) return;
+            if (ev.type === 'MemberEvent' && !(ev.payload && ev.payload.action === 'added')) return;
+            if (!['PushEvent', 'CreateEvent', 'MemberEvent'].includes(ev.type)) return;
+
             let title = ev.type;
             let desc = '';
             let icon = 'GH';
@@ -337,10 +342,10 @@ attachGallery('.hobby', HOBBY_PHOTOS);
               title = 'Forked ' + (ev.repo && ev.repo.name || 'repo');
               desc = '';
               icon = '⑂';
-            } else if (ev.type === 'IssuesEvent') {
-              title = (ev.payload && ev.payload.action) + ' issue in ' + (ev.repo && ev.repo.name || 'repo');
-              desc = (ev.payload && ev.payload.issue && ev.payload.issue.title) || '';
-              icon = '!';
+            } else if (ev.type === 'MemberEvent') {
+              title = 'Added as contributor to ' + (ev.repo && ev.repo.name || 'repo');
+              desc = (ev.payload && ev.payload.member && ev.payload.member.login) ? 'member: ' + ev.payload.member.login : '';
+              icon = '+';
             } else {
               title = ev.type.replace('Event', '') + ' · ' + (ev.repo && ev.repo.name || '');
               desc = '';
